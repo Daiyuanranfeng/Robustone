@@ -127,7 +127,7 @@ impl OperandFormatter for DefaultOperandFactory {
             return "0".to_string();
         }
 
-        let abs = value.abs();
+        let abs = value.unsigned_abs();
 
         // ```
         // if (Imm >= 0) {
@@ -142,7 +142,7 @@ impl OperandFormatter for DefaultOperandFactory {
         //         SStream_concat(O, "-%" PRIu64, -Imm);
         // }
         // ```
-        let use_hex = abs > HEX_THRESHOLD;
+        let use_hex = abs > HEX_THRESHOLD as u64;
 
         if use_hex {
             if value < 0 {
@@ -464,6 +464,8 @@ mod tests {
         assert_eq!(formatter.format_immediate(16), "0x10");
         assert_eq!(formatter.format_immediate(-5), "-5");
         assert_eq!(formatter.format_immediate(-16), "-0x10");
+        assert_eq!(formatter.format_immediate(i64::MIN), "-0x8000000000000000");
+        assert_eq!(formatter.format_immediate(i64::MAX), "0x7fffffffffffffff");
 
         assert_eq!(formatter.format_csr(0x001), "fflags");
         assert_eq!(formatter.format_csr(0x100), "sstatus");

@@ -419,7 +419,7 @@ fn format_riscv_immediate(value: i64, mode: &str, unsigned_immediate: bool) -> S
         return "0".to_string();
     }
 
-    let abs = value.abs();
+    let abs = value.unsigned_abs();
     if abs < 10 {
         return value.to_string();
     }
@@ -559,5 +559,30 @@ impl Renderer for RiscVRenderer {
             options.compressed_aliases,
             options.unsigned_immediate,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_riscv_immediate;
+
+    #[test]
+    fn immediate_signed_boundaries() {
+        for mode in ["riscv32", "riscv64"] {
+            assert_eq!(
+                format_riscv_immediate(i64::MIN, mode, false),
+                "-0x8000000000000000"
+            );
+            assert_eq!(
+                format_riscv_immediate(i64::MAX, mode, false),
+                "0x7fffffffffffffff"
+            );
+            for value in [-9, 0, 9] {
+                assert_eq!(
+                    format_riscv_immediate(value, mode, false),
+                    value.to_string()
+                );
+            }
+        }
     }
 }
